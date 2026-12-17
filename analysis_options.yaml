@@ -1,0 +1,4 @@
+# flutter_lints 없이 기본 분석만 사용
+analyzer:
+  exclude:
+    - build/**
