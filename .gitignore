@@ -1,20 +1,11 @@
-# Flutter / Dart
 .dart_tool/
 .packages
-.pub-cache/
-.pub/
 build/
 .flutter-plugins
 .flutter-plugins-dependencies
+.idea/
+*.iml
+.vscode/
 pubspec.lock
-
-# 빌드할 때마다 GitHub Actions에서 새로 만들어지는 폴더
 android/
 ios/
-.metadata
-
-# IDE
-.idea/
-.vscode/
-*.iml
-.DS_Store
