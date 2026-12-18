@@ -1,26 +1,27 @@
-import 'package:bookmark_reading/models/book.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bookmark_reading/models/book.dart';
 
 void main() {
-  test('책 기록을 JSON으로 저장했다가 그대로 읽어 온다', () {
-    final now = DateTime(2026, 12, 17, 9);
-    final book = Book(
-      id: 'b1',
-      title: '소년이 온다',
-      author: '한강',
-      status: BookStatus.done,
-      pages: 216,
-      startDate: DateTime(2026, 3, 2),
-      endDate: DateTime(2026, 3, 10),
-      rating: 5,
-      tags: const ['소설'],
-      createdAt: now,
-      updatedAt: now,
+  test('진행률 계산', () {
+    final b = Book(
+      title: '테스트',
+      totalPages: 200,
+      currentPage: 50,
+      createdAt: DateTime(2026, 1, 1),
     );
-    final copy = Book.fromJson(book.toJson());
-    expect(copy.title, book.title);
-    expect(copy.status, BookStatus.done);
-    expect(copy.endDate, DateTime(2026, 3, 10));
-    expect(copy.tags, ['소설']);
+    expect(b.progress, 0.25);
+  });
+
+  test('저장 형식 왕복', () {
+    final b = Book(
+      id: 3,
+      title: '책',
+      status: ReadingStatus.finished,
+      rating: 4,
+      createdAt: DateTime(2026, 1, 1),
+    );
+    final back = Book.fromMap(b.toMap());
+    expect(back.status, ReadingStatus.finished);
+    expect(back.rating, 4);
   });
 }

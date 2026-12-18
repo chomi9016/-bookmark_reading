@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 
 import 'screens/home_screen.dart';
+import 'state/library_store.dart';
 import 'theme.dart';
 
 void main() {
-  runApp(const ProviderScope(child: BookmarkApp()));
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => LibraryStore()..load(),
+      child: const BookmarkApp(),
+    ),
+  );
 }
 
 class BookmarkApp extends StatelessWidget {
@@ -17,10 +24,9 @@ class BookmarkApp extends StatelessWidget {
     return MaterialApp(
       title: '책갈피',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      locale: const Locale('ko'),
-      supportedLocales: const [Locale('ko'), Locale('en')],
+      theme: buildAppTheme(),
+      locale: const Locale('ko', 'KR'),
+      supportedLocales: const [Locale('ko', 'KR'), Locale('en', 'US')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

@@ -1,54 +1,36 @@
 # 책갈피 (bookmark_reading)
 
-읽은 책과 읽고 있는 책을 기록하고, 별점·한 줄 평·기억하고 싶은 문장을 남기는 개인 독서 기록 앱입니다.
-Flutter로 만들었고 Android와 iOS(iPhone, iPad)에서 동작합니다.
+읽은 책과 읽고 있는 책을 기록하고, 별점·한 줄 평·기억하고 싶은 문장을 남기는 개인 독서 기록 앱 (Android).
 
 | 항목 | 값 |
 |---|---|
 | 앱 표시 이름 | 책갈피 |
 | 프로젝트 이름 | bookmark_reading |
-| 조직 | com.reading |
-| 번들 ID / 패키지 이름 | com.reading.bookmark_reading (iOS: com.reading.bookmarkReading) |
+| 패키지 | com.reading.bookmark_reading |
+| 상태 관리 | provider (ChangeNotifier) |
+| 저장 | sqflite (휴대폰 내부 DB, 인터넷·권한 필요 없음) |
+| 기기 권한 | 없음 |
 
 ## 기능
-- 책 등록·수정·삭제(되돌리기 가능): 제목, 저자, 상태(읽고 싶은 책/읽는 중/다 읽음), 시작일, 완독일, 쪽수, 별점, 태그, 한 줄 평, 기억하고 싶은 문장, 메모
-- 책 표지나 책 속 페이지 사진 붙이기(카메라 또는 앨범)
-- 올해 독서 목표와 달성률, 올해 다 읽은 책이 꽂히는 책장
-- 통계: 올해 완독 권수, 읽은 쪽수, 평균 별점, 월별 완독 그래프
-- 상태별 보기, 검색, 정렬(최근 순, 별점 높은 순, 제목 순)
-- 백업 파일(JSON) 내보내기/가져오기. 사진은 백업에 들어가지 않습니다.
-- 로그인 없이 기기 안에만 저장. 라이트/다크 모드 지원
+- **서재**: 읽는 중 / 다 읽음 / 읽고 싶은 으로 나눠 보기, 제목·지은이 검색
+- **책 화면**: 상태 바꾸기, 읽은 쪽수(슬라이더·직접 입력), 별점, 한 줄 평, 기억하고 싶은 문장(쪽수 포함) 추가·수정·복사·삭제
+- **문장**: 모든 책의 문장 모아보기와 검색
+- **기록**: 연도별 완독 수, 평균 별점, 읽은 쪽수, 월별 완독 막대
 
-## 기술 스택
-- Flutter stable, Dart 3, Null-safety
-- 상태 관리: flutter_riverpod
-- 저장: 앱 문서 폴더의 JSON 파일(library.json), 사진은 photos/ 폴더
-- 패키지: path_provider, image_picker, share_plus, file_picker, flutter_localizations
-- 홈 화면 위젯, 백그라운드 작업(WorkManager), 푸시 알림은 쓰지 않습니다.
+## 빌드 (GitHub Actions)
+1. 이 폴더 내용을 GitHub 저장소에 그대로 올립니다 (`.github` 폴더 포함).
+2. push 하면 자동으로 빌드됩니다. **Actions → Build APK → Run workflow** 로 수동 실행도 됩니다.
+3. 끝나면 실행 결과 화면 아래 **Artifacts → bookmark_reading-apk** 에서 APK를 받습니다.
 
-## 빌드 방법 (GitHub Actions)
-PC에 Flutter를 설치할 필요가 없습니다.
+`android/` 폴더는 빌드할 때 `flutter create`로 만들고 `ci/patch_android.py`가 앱 이름, 권한, 서명, proguard를 적용합니다.
 
-1. GitHub에서 새 저장소를 만듭니다.
-2. 이 폴더 안의 파일을 모두 올립니다. 숨김 폴더인 `.github` 폴더도 꼭 함께 올려야 합니다.
-3. 파일을 올리면(push) 빌드가 자동으로 시작됩니다. 저장소의 **Actions** 탭 → **Build Android & iOS** → **Run workflow** 버튼으로 직접 실행할 수도 있습니다.
-4. 빌드가 끝나면 그 실행 화면 아래 **Artifacts**에서 내려받습니다.
-   - `bookmark-android-apk` → `bookmark_reading.apk`
-   - `bookmark-ios-unsigned-ipa` → `bookmark_reading-unsigned.ipa`
+## 서명
+- 기본: `ci/bookmark-release.jks`(고정 키)로 서명해서, 새 APK를 설치하면 데이터는 그대로 두고 업데이트됩니다.
+- 저장소를 공개로 둔다면 Secrets로 내 키를 쓰는 걸 권장합니다:
+  `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`
+  (키를 바꾸면 이전 APK 위에 업데이트할 수 없으니 처음 한 번만 정하세요.)
 
-`android/`와 `ios/` 폴더는 저장소에 올리지 않습니다. 빌드할 때마다 `scripts/prepare_platforms.sh`가 새로 만들고 다음 작업을 자동으로 합니다.
-- 앱 이름(책갈피)과 아이콘 적용
-- iOS Info.plist에 카메라·사진 권한 문구 넣기 (`scripts/patch_ios_plist.py`)
-- AndroidManifest에서 쓰지 않는 권한 빼기
-
-## 권한 정리
-| 기능 | Android | iOS Info.plist |
-|---|---|---|
-| 카메라로 사진 찍기 | 권한 없음 (시스템 카메라 앱 사용) | NSCameraUsageDescription |
-| 앨범에서 사진 고르기 | 권한 없음 (시스템 사진 선택기) | NSPhotoLibraryUsageDescription |
-| 백업 파일 가져오기 | 권한 없음 (시스템 파일 선택기) | 필요 없음 |
-| 백업 파일 내보내기 | 권한 없음 (공유 시트) | 필요 없음 |
-
-## 설치
-- **Android**: APK 파일을 휴대폰으로 옮겨 실행합니다. "출처를 알 수 없는 앱 설치"를 허용하라는 안내가 나오면 허용합니다.
-- **iPhone/iPad**: unsigned IPA는 그대로 설치되지 않습니다. Sideloadly나 AltStore로 본인 Apple ID 서명을 거쳐 설치합니다. 무료 Apple ID는 7일마다 다시 설치해야 하고, 계속 쓰려면 Apple 개발자 계정(유료)이 필요합니다.
+## 권한 · proguard 규칙
+- 지금 기능에는 Android 권한이 필요 없습니다. 빌드 마지막에 APK 권한을 검사해서 기능에 없는 권한이 들어가면 빌드가 실패합니다.
+- 권한이 필요한 기능을 추가하면 `ci/patch_android.py`의 `REQUIRED_PERMISSIONS`에 적습니다.
+- WorkManager를 쓰는 패키지(home_widget, workmanager)는 지금 없지만, `ci/proguard-rules.pro`에 규칙을 미리 넣어서 release 빌드에 적용합니다.

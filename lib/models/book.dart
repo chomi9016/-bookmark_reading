@@ -1,127 +1,120 @@
-enum BookStatus { want, reading, done }
+enum ReadingStatus { reading, finished, wish }
 
-extension BookStatusLabel on BookStatus {
+extension ReadingStatusLabel on ReadingStatus {
   String get label {
     switch (this) {
-      case BookStatus.want:
-        return '읽고 싶은 책';
-      case BookStatus.reading:
+      case ReadingStatus.reading:
         return '읽는 중';
-      case BookStatus.done:
+      case ReadingStatus.finished:
         return '다 읽음';
+      case ReadingStatus.wish:
+        return '읽고 싶은';
     }
   }
+
+  static ReadingStatus fromName(String? name) {
+    return ReadingStatus.values.firstWhere(
+      (s) => s.name == name,
+      orElse: () => ReadingStatus.reading,
+    );
+  }
 }
 
-String? dateToStr(DateTime? d) {
-  if (d == null) return null;
-  final m = d.month.toString().padLeft(2, '0');
-  final day = d.day.toString().padLeft(2, '0');
-  return '${d.year}-$m-$day';
-}
-
-DateTime? strToDate(Object? s) {
-  if (s is! String || s.isEmpty) return null;
-  final d = DateTime.tryParse(s);
-  if (d == null) return null;
-  return DateTime(d.year, d.month, d.day);
-}
-
-String dateLabel(DateTime d) {
-  final m = d.month.toString().padLeft(2, '0');
-  final day = d.day.toString().padLeft(2, '0');
-  return '${d.year}.$m.$day';
-}
-
-DateTime todayDate() {
-  final n = DateTime.now();
-  return DateTime(n.year, n.month, n.day);
-}
+const Object _keep = Object();
 
 class Book {
-  const Book({
-    required this.id,
-    required this.title,
-    this.author = '',
-    this.status = BookStatus.want,
-    this.pages = 0,
-    this.startDate,
-    this.endDate,
-    this.rating = 0,
-    this.tags = const [],
-    this.line = '',
-    this.quote = '',
-    this.memo = '',
-    this.photo,
-    required this.createdAt,
-    required this.updatedAt,
-  });
-
-  final String id;
+  final int? id;
   final String title;
   final String author;
-  final BookStatus status;
-  final int pages;
+  final ReadingStatus status;
+  final int rating; // 0~5
+  final String review; // 한 줄 평
   final DateTime? startDate;
   final DateTime? endDate;
-  final int rating;
-  final List<String> tags;
-  final String line;
-  final String quote;
-  final String memo;
-
-  /// 앱 문서 폴더의 photos/ 안 파일 이름 (전체 경로가 아님)
-  final String? photo;
+  final int totalPages;
+  final int currentPage;
   final DateTime createdAt;
-  final DateTime updatedAt;
 
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'author': author,
-        'status': status.name,
-        'pages': pages,
-        'startDate': dateToStr(startDate),
-        'endDate': dateToStr(endDate),
-        'rating': rating,
-        'tags': tags,
-        'line': line,
-        'quote': quote,
-        'memo': memo,
-        'photo': photo,
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+  const Book({
+    this.id,
+    required this.title,
+    this.author = '',
+    this.status = ReadingStatus.reading,
+    this.rating = 0,
+    this.review = '',
+    this.startDate,
+    this.endDate,
+    this.totalPages = 0,
+    this.currentPage = 0,
+    required this.createdAt,
+  });
 
-  factory Book.fromJson(Map<String, dynamic> j) {
-    final statusName = j['status']?.toString();
-    final status = BookStatus.values.firstWhere(
-      (s) => s.name == statusName,
-      orElse: () => BookStatus.want,
-    );
-    final created =
-        DateTime.tryParse(j['createdAt']?.toString() ?? '') ?? DateTime.now();
-    final rating = (j['rating'] as num?)?.toInt() ?? 0;
+  double get progress {
+    if (totalPages <= 0) return 0;
+    return (currentPage / totalPages).clamp(0.0, 1.0);
+  }
+
+  Book copyWith({
+    int? id,
+    String? title,
+    String? author,
+    ReadingStatus? status,
+    int? rating,
+    String? review,
+    Object? startDate = _keep,
+    Object? endDate = _keep,
+    int? totalPages,
+    int? currentPage,
+    DateTime? createdAt,
+  }) {
     return Book(
-      id: j['id']?.toString() ?? '',
-      title: j['title']?.toString() ?? '',
-      author: j['author']?.toString() ?? '',
-      status: status,
-      pages: (j['pages'] as num?)?.toInt() ?? 0,
-      startDate: strToDate(j['startDate']),
-      endDate: strToDate(j['endDate']),
-      rating: rating < 0 ? 0 : (rating > 5 ? 5 : rating),
-      tags: (j['tags'] as List?)?.map((e) => e.toString()).toList() ??
-          const [],
-      line: j['line']?.toString() ?? '',
-      quote: j['quote']?.toString() ?? '',
-      memo: j['memo']?.toString() ?? '',
-      photo: j['photo']?.toString(),
-      createdAt: created,
-      updatedAt: DateTime.tryParse(j['updatedAt']?.toString() ?? '') ?? created,
+      id: id ?? this.id,
+      title: title ?? this.title,
+      author: author ?? this.author,
+      status: status ?? this.status,
+      rating: rating ?? this.rating,
+      review: review ?? this.review,
+      startDate: identical(startDate, _keep)
+          ? this.startDate
+          : startDate as DateTime?,
+      endDate: identical(endDate, _keep) ? this.endDate : endDate as DateTime?,
+      totalPages: totalPages ?? this.totalPages,
+      currentPage: currentPage ?? this.currentPage,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 
-  /// 정렬용 기준 날짜: 완독일 > 시작일 > 등록일
-  DateTime get sortDate => endDate ?? startDate ?? createdAt;
+  Map<String, Object?> toMap() {
+    return {
+      if (id != null) 'id': id,
+      'title': title,
+      'author': author,
+      'status': status.name,
+      'rating': rating,
+      'review': review,
+      'start_date': startDate?.toIso8601String(),
+      'end_date': endDate?.toIso8601String(),
+      'total_pages': totalPages,
+      'current_page': currentPage,
+      'created_at': createdAt.toIso8601String(),
+    };
+  }
+
+  factory Book.fromMap(Map<String, Object?> m) {
+    DateTime? parse(Object? v) =>
+        v == null ? null : DateTime.tryParse(v.toString());
+    return Book(
+      id: m['id'] as int?,
+      title: (m['title'] ?? '') as String,
+      author: (m['author'] ?? '') as String,
+      status: ReadingStatusLabel.fromName(m['status'] as String?),
+      rating: (m['rating'] ?? 0) as int,
+      review: (m['review'] ?? '') as String,
+      startDate: parse(m['start_date']),
+      endDate: parse(m['end_date']),
+      totalPages: (m['total_pages'] ?? 0) as int,
+      currentPage: (m['current_page'] ?? 0) as int,
+      createdAt: parse(m['created_at']) ?? DateTime.now(),
+    );
+  }
 }

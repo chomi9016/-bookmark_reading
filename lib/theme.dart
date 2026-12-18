@@ -1,60 +1,91 @@
 import 'package:flutter/material.dart';
 
-const plum = Color(0xFF3A1D4A);
-const plumDeep = Color(0xFF241030);
-const plumSoft = Color(0xFF5A3A6C);
-const coral = Color(0xFFFF5A4E);
+/// 미니멀 · 종이 느낌 팔레트
+class AppColors {
+  static const paper = Color(0xFFF7F4EE); // 배경 (미색 종이)
+  static const card = Color(0xFFFFFFFF);
+  static const ink = Color(0xFF2B2A28); // 본문 글자
+  static const inkSoft = Color(0xFF8A857C); // 보조 글자
+  static const line = Color(0xFFE7E1D5); // 구분선
+  static const green = Color(0xFF3F6B5B); // 주요 색 (짙은 초록 표지)
+  static const ribbon = Color(0xFFC0533A); // 책갈피 끈 색 (포인트)
+  static const star = Color(0xFFD9A441); // 별점
 
-const spineColors = <Color>[
-  Color(0xFFFF5A4E),
-  Color(0xFF7B4FA0),
-  Color(0xFF2F6F8F),
-  Color(0xFFF2C6D8),
-  Color(0xFFE8E1D0),
-  Color(0xFF5B2A6E),
-  Color(0xFFFF8A3D),
-  Color(0xFFC9A7F0),
-  Color(0xFF1F4E5F),
-  Color(0xFFFFB8A8),
-];
+  /// 책등 색 (제목에 따라 고정)
+  static const spines = <Color>[
+    Color(0xFF3F6B5B),
+    Color(0xFF5B6E8C),
+    Color(0xFF8C5B4A),
+    Color(0xFF6E6A4F),
+    Color(0xFF7A5C7E),
+    Color(0xFF4F7A7A),
+    Color(0xFF9A7A4A),
+    Color(0xFF5E5E5E),
+  ];
 
-Color bookColor(String seed) {
-  var h = 0;
-  for (final c in seed.codeUnits) {
-    h = (h * 31 + c) & 0x7fffffff;
+  static Color spineFor(String title) {
+    var sum = 0;
+    for (final c in title.codeUnits) {
+      sum = (sum * 31 + c) & 0x7fffffff;
+    }
+    return spines[sum % spines.length];
   }
-  return spineColors[h % spineColors.length];
 }
 
-Color onColor(Color c) =>
-    c.computeLuminance() > 0.45 ? const Color(0xFF21152B) : Colors.white;
-
-ThemeData buildTheme(Brightness brightness) {
-  final light = brightness == Brightness.light;
+ThemeData buildAppTheme() {
   final scheme = ColorScheme.fromSeed(
-    seedColor: plum,
-    brightness: brightness,
-  ).copyWith(tertiary: coral, onTertiary: Colors.white);
+    seedColor: AppColors.green,
+    primary: AppColors.green,
+    surface: AppColors.paper,
+    onSurface: AppColors.ink,
+  );
+
+  final border = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: const BorderSide(color: AppColors.line),
+  );
+
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor:
-        light ? const Color(0xFFFBF8FF) : const Color(0xFF17101D),
+    scaffoldBackgroundColor: AppColors.paper,
+    dividerColor: AppColors.line,
     appBarTheme: const AppBarTheme(
-      backgroundColor: plum,
-      foregroundColor: Colors.white,
+      backgroundColor: AppColors.paper,
+      foregroundColor: AppColors.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
     ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: coral,
-      foregroundColor: Colors.white,
+    cardTheme: CardThemeData(
+      color: AppColors.card,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.line),
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       filled: true,
-      fillColor: light ? Colors.white : const Color(0xFF211729),
+      fillColor: AppColors.card,
+      border: border,
+      enabledBorder: border,
+      focusedBorder: border.copyWith(
+        borderSide: const BorderSide(color: AppColors.green, width: 1.4),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: AppColors.paper,
+      elevation: 0,
+      indicatorColor: AppColors.green.withValues(alpha: 0.12),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: AppColors.green,
+      foregroundColor: Colors.white,
+      elevation: 1,
+    ),
+    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
 }
